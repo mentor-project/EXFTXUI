@@ -1,0 +1,6 @@
+.clice
+clice.toml
+.clangd
+.clang-tidy
+.vscode
+build

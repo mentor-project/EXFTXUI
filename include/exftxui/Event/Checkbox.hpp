@@ -1,0 +1,27 @@
+#pragma once
+
+#include "exftxui/Event/Mouse.hpp"
+#include "exftxui/State/Checkbox.hpp"
+#include <ftxui/component/event.hpp>
+
+namespace exftxui
+{
+
+// Space, Return or a left click inside the reflected checkbox row toggles it.
+inline bool handleCheckboxEvent(CheckboxState &state, const ftxui::Event &e) noexcept
+{
+    if (isLeftClickInside(e, state.getBox()))
+    {
+        state.focus();
+        state.toggle();
+        return true;
+    }
+    if (e == ftxui::Event::Character(' ') || e == ftxui::Event::Return)
+    {
+        state.toggle();
+        return true;
+    }
+    return false;
+}
+
+} // namespace exftxui
