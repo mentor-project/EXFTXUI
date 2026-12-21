@@ -14,11 +14,17 @@ inline bool handleButtonEvent(ButtonState &state, const ftxui::Event &e) noexcep
 {
     if (state.isDisabled())
         return false;
-    if (isLeftPressInside(e, state.getBox()))
+    if (e.is_mouse())
     {
-        state.focus();
-        state.press();
-        return true;
+        const auto &mouse = getMouse(e);
+        if (isMouseInside(mouse, state.getBox()))
+        {
+            state.focus();
+            if (isLeftMousePress(mouse))
+                state.press();
+            return true;
+        }
+        return false;
     }
     if (isKeyPress(e))
     {
