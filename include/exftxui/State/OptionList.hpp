@@ -17,7 +17,12 @@ struct OptionEntry
 class OptionListState
 {
 public:
-    OptionListState(OptionMode mode) : m_mode(mode) {}
+    OptionListState() = default;
+
+    void setMode(OptionMode mode) noexcept
+    {
+        m_mode = mode;
+    }
 
     OptionMode getMode() const noexcept
     {
