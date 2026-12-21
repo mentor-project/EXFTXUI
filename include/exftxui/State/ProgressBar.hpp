@@ -9,26 +9,22 @@ class ProgressBarState
 public:
     ProgressBarState() = default;
 
-    explicit ProgressBarState(double progress) noexcept
+    explicit ProgressBarState(float progress) noexcept
     {
         setProgress(progress);
     }
 
-    double getProgress() const noexcept
+    float getProgress() const noexcept
     {
         return m_progress;
     }
 
-    void setProgress(double progress) noexcept
+    void setProgress(float progress) noexcept
     {
-        if (progress < 0.0)
-            progress = 0.0;
-        if (progress > 1.0)
-            progress = 1.0;
         m_progress = progress;
     }
 
-    void advance(double delta) noexcept
+    void advance(float delta) noexcept
     {
         setProgress(m_progress + delta);
     }
@@ -44,7 +40,7 @@ public:
     }
 
 private:
-    double m_progress{0.0};
+    float m_progress{0.0};
 };
 
 } // namespace exftxui

@@ -2,8 +2,6 @@
 
 #include "exftxui/State/Collapsible.hpp"
 #include <ftxui/dom/elements.hpp>
-#include <string_view>
-#include <utility>
 
 namespace exftxui
 {

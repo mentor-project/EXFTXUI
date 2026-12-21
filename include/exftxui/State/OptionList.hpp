@@ -34,11 +34,6 @@ public:
         return m_entries[index];
     }
 
-    bool empty() const noexcept
-    {
-        return m_entries.empty();
-    }
-
     int size() const noexcept
     {
         return m_entries.size();

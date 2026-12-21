@@ -15,39 +15,35 @@ class SliderState
 public:
     SliderState() = default;
 
-    SliderState(double value, double min, double max, double step = 1.0)
-        : m_step(step > 0.0 && !std::isnan(step) ? step : 1.0)
+    SliderState(float value, float min, float max, float step = 1.0f)
+        : m_step(step)
     {
         setRange(min, max);
         setValue(value);
     }
 
-    double getValue() const noexcept
+    float getValue() const noexcept
     {
         return m_value;
     }
 
-    void setValue(double value) noexcept
+    void setValue(float value) noexcept
     {
-        if (std::isnan(value))
-            return;
         m_value = std::clamp(value, m_min, m_max);
     }
 
-    double getMin() const noexcept
+    float getMin() const noexcept
     {
         return m_min;
     }
 
-    double getMax() const noexcept
+    float getMax() const noexcept
     {
         return m_max;
     }
 
-    void setRange(double min, double max) noexcept
+    void setRange(float min, float max) noexcept
     {
-        if (std::isnan(min) || std::isnan(max))
-            return;
         if (max < min)
             std::swap(min, max);
         m_min = min;
@@ -55,15 +51,14 @@ public:
         setValue(m_value);
     }
 
-    double getStep() const noexcept
+    float getStep() const noexcept
     {
         return m_step;
     }
 
-    void setStep(double step) noexcept
+    void setStep(float step) noexcept
     {
-        if (step > 0.0 && !std::isnan(step))
-            m_step = step;
+        m_step = step;
     }
 
     void increment() noexcept
@@ -77,30 +72,21 @@ public:
     }
 
     // Set the value from a 0..1 position along the track, snapped to `step`.
-    void setValueFromRatio(double ratio) noexcept
+    void setValueFromRatio(float ratio) noexcept
     {
-        if (std::isnan(ratio))
-            return;
-        if (m_max <= m_min)
+        ratio       = std::clamp(ratio, 0.0f, 1.0f);
+        float value = m_min + ratio * (m_max - m_min);
+        if (m_step > 0.0f)
         {
-            setValue(m_min);
-            return;
-        }
-        ratio = std::clamp(ratio, 0.0, 1.0);
-        double value = m_min + ratio * (m_max - m_min);
-        if (m_step > 0.0)
-        {
-            const double steps = std::round((value - m_min) / m_step);
-            value = m_min + steps * m_step;
+            const float steps = std::round((value - m_min) / m_step);
+            value             = m_min + steps * m_step;
         }
         setValue(value);
     }
 
     float getRatio() const noexcept
     {
-        if (m_max <= m_min)
-            return 0.0f;
-        return static_cast<float>((m_value - m_min) / (m_max - m_min));
+        return (m_value - m_min) / (m_max - m_min);
     }
 
     bool isFocused() const noexcept
@@ -145,10 +131,10 @@ public:
     }
 
 private:
-    double m_value{0.0};
-    double m_min{0.0};
-    double m_max{100.0};
-    double m_step{1.0};
+    float m_value{0.0f};
+    float m_min{0.0f};
+    float m_max{100.0f};
+    float m_step{1.0f};
     bool m_focused{};
     bool m_dragging{};
     mutable ftxui::Box m_box{1, 0, 1, 0};

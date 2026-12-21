@@ -1,5 +1,6 @@
 #pragma once
 
+#include "exftxui/Helper/KeyBoard.hpp"
 #include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Toggle.hpp"
 #include <ftxui/component/event.hpp>
@@ -14,10 +15,10 @@ inline bool handleToggleEvent(ToggleState &state, const ftxui::Event &e) noexcep
 {
     if (e.is_mouse())
     {
-        if (isLeftMousePress(e))
+        const auto &mouse = getMouse(e);
+        if (isLeftMousePress(mouse))
         {
-            const ftxui::Mouse &mouse = getMouse(e);
-            const int hit             = state.hitTestEntry(mouse.x, mouse.y);
+            const auto hit = state.hitTestEntry(mouse.x, mouse.y);
             if (hit >= 0)
             {
                 state.setSelected(hit);
@@ -26,12 +27,12 @@ inline bool handleToggleEvent(ToggleState &state, const ftxui::Event &e) noexcep
         }
         return false;
     }
-    if (e == ftxui::Event::ArrowLeft || e == ftxui::Event::Character('h'))
+    if (isKeyLeft(e))
     {
         state.moveSelection(-1);
         return true;
     }
-    if (e == ftxui::Event::ArrowRight || e == ftxui::Event::Character('l'))
+    if (isKeyRight(e))
     {
         state.moveSelection(1);
         return true;

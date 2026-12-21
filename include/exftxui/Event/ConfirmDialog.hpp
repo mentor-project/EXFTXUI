@@ -1,7 +1,8 @@
 #pragma once
 
-#include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/Event/Toggle.hpp"
+#include "exftxui/Helper/KeyBoard.hpp"
+#include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/ConfirmDialog.hpp"
 #include <ftxui/component/event.hpp>
 
@@ -22,14 +23,9 @@ inline bool handleConfirmDialogEvent(ConfirmDialogState &state, const ftxui::Eve
         state.confirm();
         return true;
     }
-    if (e == ftxui::Event::Return || e == ftxui::Event::Character(' '))
+    if (isKeyPress(e))
     {
         state.confirm();
-        return true;
-    }
-    if (e == ftxui::Event::Escape)
-    {
-        state.cancel();
         return true;
     }
     return false;

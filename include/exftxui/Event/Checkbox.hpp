@@ -1,5 +1,6 @@
 #pragma once
 
+#include "exftxui/Helper/KeyBoard.hpp"
 #include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Checkbox.hpp"
 #include <ftxui/component/event.hpp>
@@ -16,7 +17,7 @@ inline bool handleCheckboxEvent(CheckboxState &state, const ftxui::Event &e) noe
         state.toggle();
         return true;
     }
-    if (e == ftxui::Event::Character(' ') || e == ftxui::Event::Return)
+    if (isKeyPress(e))
     {
         state.toggle();
         return true;

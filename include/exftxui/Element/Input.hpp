@@ -1,7 +1,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cstddef>
 #include <ftxui/dom/elements.hpp>
 #include <string_view>
 
@@ -66,7 +65,7 @@ inline ftxui::Element renderStateLessInput(std::string_view content,
 
     if (cursor < content.size())
     {
-        const std::size_t glyph_end = detail::inputNextBoundary(content, cursor);
+        const auto glyph_end = detail::inputNextBoundary(content, cursor);
         parts.push_back(text(content.substr(cursor, glyph_end - cursor)) | inverted | focus);
         if (glyph_end < content.size())
             parts.push_back(text(content.substr(glyph_end)));

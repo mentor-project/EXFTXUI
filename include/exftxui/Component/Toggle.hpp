@@ -2,10 +2,6 @@
 
 #include "exftxui/Element/Button.hpp"
 #include "exftxui/State/Toggle.hpp"
-#include <algorithm>
-#include <ftxui/dom/elements.hpp>
-#include <utility>
-#include <vector>
 
 namespace exftxui
 {
@@ -15,18 +11,23 @@ namespace exftxui
 // clicking an entry selects it.
 inline ftxui::Element renderToggle(const ToggleState &state)
 {
+    const auto count = state.size();
+    if (count == 0)
+        return {};
+
     using namespace ftxui;
 
     Elements entries;
-    const int count    = state.size();
-    const int selected = std::clamp(state.getSelected(), 0, std::max(0, count - 1));
-    entries.reserve(static_cast<std::size_t>(std::max(0, count)) * 2);
-    for (int i = 0; i < count; ++i)
+    const auto selected = std::clamp(state.getSelected(), 0, count - 1);
+    entries.reserve(count * 2);
+
+    entries.push_back(renderStateLessButton(state.getEntry(0), 0 == selected) | reflect(state.entryBox(0)));
+    for (int i = 1; i < count; ++i)
     {
-        if (i > 0)
-            entries.push_back(text("  "));
+        entries.push_back(text("  "));
         entries.push_back(renderStateLessButton(state.getEntry(i), i == selected) | reflect(state.entryBox(i)));
     }
+
     return hbox(std::move(entries));
 }
 

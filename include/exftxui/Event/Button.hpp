@@ -1,8 +1,8 @@
 #pragma once
 
+#include "exftxui/Helper/KeyBoard.hpp"
 #include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Button.hpp"
-#include <ftxui/component/event.hpp>
 
 namespace exftxui
 {
@@ -20,7 +20,7 @@ inline bool handleButtonEvent(ButtonState &state, const ftxui::Event &e) noexcep
         state.press();
         return true;
     }
-    if (e == ftxui::Event::Return || e == ftxui::Event::Character(' '))
+    if (isKeyPress(e))
     {
         state.press();
         return true;

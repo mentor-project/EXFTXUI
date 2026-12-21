@@ -1,7 +1,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cstddef>
 #include <ftxui/screen/box.hpp>
 #include <initializer_list>
 #include <span>
@@ -34,7 +33,7 @@ public:
     {
         m_entries.clear();
         m_entries.reserve(entries.size());
-        for (std::string_view entry : entries)
+        for (auto entry : entries)
             m_entries.emplace_back(entry);
         m_selected = 0;
         m_entry_boxes.assign(m_entries.size(), ftxui::Box{1, 0, 1, 0});
@@ -61,12 +60,12 @@ public:
 
     int size() const noexcept
     {
-        return static_cast<int>(m_entries.size());
+        return m_entries.size();
     }
 
-    const std::string &getEntry(int index) const noexcept
+    std::string_view getEntry(int index) const noexcept
     {
-        return m_entries[static_cast<std::size_t>(index)];
+        return m_entries[index];
     }
 
     int getSelected() const noexcept
@@ -89,37 +88,36 @@ public:
         setSelected(m_selected + delta);
     }
 
-    const std::string &getSelectedLabel() const noexcept
+    std::string_view getSelectedLabel() const noexcept
     {
-        return empty() ? kEmpty : m_entries[static_cast<std::size_t>(m_selected)];
+        return empty() ? "" : m_entries[m_selected];
     }
 
     // Per-entry geometry updated by renderToggle() / renderConfirmDialog().
     ftxui::Box &entryBox(int index) const noexcept
     {
-        return m_entry_boxes[static_cast<std::size_t>(index)];
+        return m_entry_boxes[index];
     }
 
     const ftxui::Box &getEntryBox(int index) const noexcept
     {
-        return m_entry_boxes[static_cast<std::size_t>(index)];
+        return m_entry_boxes[index];
     }
 
     // Returns the index of the entry containing (x, y), or -1.
     int hitTestEntry(int x, int y) const noexcept
     {
-        const int count = static_cast<int>(std::min(m_entries.size(), m_entry_boxes.size()));
+        const int count = std::min(m_entries.size(), m_entry_boxes.size());
         for (int i = 0; i < count; ++i)
         {
-            if (m_entry_boxes[static_cast<std::size_t>(i)].Contain(x, y))
+            if (m_entry_boxes[i].Contain(x, y))
                 return i;
         }
         return -1;
     }
 
 private:
-    inline static const std::string kEmpty{};
-    std::vector<std::string> m_entries;
+    std::vector<std::string_view> m_entries;
     int m_selected{};
     mutable std::vector<ftxui::Box> m_entry_boxes;
 };

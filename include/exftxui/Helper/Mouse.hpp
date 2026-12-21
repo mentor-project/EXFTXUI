@@ -24,20 +24,45 @@ inline const ftxui::Mouse &getMouse(const ftxui::Event &event) noexcept
     return detail::mouseOf(event);
 }
 
+inline bool isMouseWheel(const ftxui::Mouse &mouse) noexcept
+{
+    return mouse.button == ftxui::Mouse::WheelUp || mouse.button == ftxui::Mouse::WheelDown;
+}
+
+inline bool isMouseWheel(const ftxui::Event &event) noexcept
+{
+    if (!event.is_mouse())
+        return false;
+    return isMouseWheel(getMouse(event));
+}
+
+inline bool isLeftMousePress(const ftxui::Mouse &mouse) noexcept
+{
+    return mouse.button == ftxui::Mouse::Left && mouse.motion == ftxui::Mouse::Pressed;
+}
+
 inline bool isLeftMousePress(const ftxui::Event &event) noexcept
 {
     if (!event.is_mouse())
         return false;
-    const ftxui::Mouse &mouse = getMouse(event);
-    return mouse.button == ftxui::Mouse::Left && mouse.motion == ftxui::Mouse::Pressed;
+    return isLeftMousePress(getMouse(event));
+}
+
+inline bool isMouseInside(const ftxui::Mouse &mouse, const ftxui::Box &box) noexcept
+{
+    return box.Contain(mouse.x, mouse.y);
 }
 
 inline bool isMouseInside(const ftxui::Event &event, const ftxui::Box &box) noexcept
 {
     if (!event.is_mouse())
         return false;
-    const ftxui::Mouse &mouse = getMouse(event);
-    return box.Contain(mouse.x, mouse.y);
+    return isMouseInside(getMouse(event), box);
+}
+
+inline bool isLeftPressInside(const ftxui::Mouse &mouse, const ftxui::Box &box) noexcept
+{
+    return isLeftMousePress(mouse) && isMouseInside(mouse, box);
 }
 
 inline bool isLeftPressInside(const ftxui::Event &event, const ftxui::Box &box) noexcept

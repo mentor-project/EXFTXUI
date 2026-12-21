@@ -1,5 +1,6 @@
 #pragma once
 
+#include "exftxui/Helper/KeyBoard.hpp"
 #include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/OptionList.hpp"
 #include <ftxui/component/event.hpp>
@@ -15,9 +16,9 @@ inline bool handleOptionListMove(OptionListState &state, const ftxui::Event &e) 
 {
     if (e.is_mouse())
     {
-        const ftxui::Mouse &mouse = getMouse(e);
-        const int hit             = state.hitTestRow(mouse.x, mouse.y);
-        if (mouse.button == ftxui::Mouse::Left && mouse.motion == ftxui::Mouse::Pressed)
+        const auto &mouse = getMouse(e);
+        const auto hit    = state.hitTestRow(mouse.x, mouse.y);
+        if (isLeftMousePress(mouse))
         {
             if (hit >= 0)
             {
@@ -26,7 +27,7 @@ inline bool handleOptionListMove(OptionListState &state, const ftxui::Event &e) 
             }
             return false;
         }
-        if (mouse.button == ftxui::Mouse::WheelUp || mouse.button == ftxui::Mouse::WheelDown)
+        if (isMouseWheel(mouse))
         {
             if (hit >= 0)
             {
@@ -36,12 +37,12 @@ inline bool handleOptionListMove(OptionListState &state, const ftxui::Event &e) 
         }
         return false;
     }
-    if (e == ftxui::Event::ArrowUp || e == ftxui::Event::Character('k'))
+    if (isKeyUp(e))
     {
         state.moveCursor(-1);
         return true;
     }
-    if (e == ftxui::Event::ArrowDown || e == ftxui::Event::Character('j'))
+    if (isKeyDown(e))
     {
         state.moveCursor(1);
         return true;
@@ -72,8 +73,8 @@ inline bool handleOptionListEvent(OptionListState &state, const ftxui::Event &e)
 {
     if (e.is_mouse())
     {
-        const ftxui::Mouse &mouse = getMouse(e);
-        if (mouse.button == ftxui::Mouse::Left && mouse.motion == ftxui::Mouse::Pressed)
+        const auto &mouse = getMouse(e);
+        if (isLeftMousePress(mouse))
         {
             const int hit = state.hitTestRow(mouse.x, mouse.y);
             if (hit < 0)
@@ -88,21 +89,12 @@ inline bool handleOptionListEvent(OptionListState &state, const ftxui::Event &e)
         return handleOptionListMove(state, e);
     }
 
-    if (e == ftxui::Event::Character(' '))
+    if (isKeyPress(e))
     {
-        if (!state.empty())
-        {
-            if (state.getMode() == OptionMode::choice)
-                state.activateCursor();
-            else
-                state.toggleCursor();
-        }
-        return true;
-    }
-    if (e == ftxui::Event::Return)
-    {
-        if (!state.empty())
+        if (state.getMode() == OptionMode::choice)
             state.activateCursor();
+        else
+            state.toggleCursor();
         return true;
     }
     return handleOptionListMove(state, e);

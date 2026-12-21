@@ -1,5 +1,6 @@
 #pragma once
 
+#include "exftxui/Helper/KeyBoard.hpp"
 #include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Dropdown.hpp"
 #include <ftxui/component/event.hpp>
@@ -15,10 +16,16 @@ namespace exftxui
 // it.
 inline bool handleDropdownEvent(DropdownState &state, const ftxui::Event &e) noexcept
 {
-    ToggleState &selection = state.getSelection();
-    if (isLeftMousePress(e))
+    auto &selection   = state.getSelection();
+    const auto &mouse = getMouse(e);
+    if (isLeftMousePress(mouse))
     {
-        const ftxui::Mouse &mouse = getMouse(e);
+        if (state.getHeaderBox().Contain(mouse.x, mouse.y))
+        {
+            state.flip();
+            return true;
+        }
+
         if (state.isOpen())
         {
             const int hit = selection.hitTestEntry(mouse.x, mouse.y);
@@ -29,32 +36,23 @@ inline bool handleDropdownEvent(DropdownState &state, const ftxui::Event &e) noe
                 return true;
             }
         }
-        if (state.getHeaderBox().Contain(mouse.x, mouse.y))
-        {
-            state.flip();
-            return true;
-        }
+
         return false;
     }
 
     if (!state.isOpen())
     {
-        if (e == ftxui::Event::Return || e == ftxui::Event::ArrowDown || e == ftxui::Event::ArrowUp)
+        if (isKeyPress(e) || isKeyDown(e))
         {
             state.open();
             return true;
         }
-        if (e == ftxui::Event::Character(' '))
-        {
-            state.open();
-            return true;
-        }
-        if (e == ftxui::Event::ArrowLeft || e == ftxui::Event::Character('h'))
+        if (isKeyLeft(e))
         {
             selection.moveSelection(-1);
             return true;
         }
-        if (e == ftxui::Event::ArrowRight || e == ftxui::Event::Character('l'))
+        if (isKeyRight(e))
         {
             selection.moveSelection(1);
             return true;
@@ -62,12 +60,12 @@ inline bool handleDropdownEvent(DropdownState &state, const ftxui::Event &e) noe
         return false;
     }
 
-    if (e == ftxui::Event::ArrowUp || e == ftxui::Event::Character('k'))
+    if (isKeyUp(e))
     {
         state.moveCursor(-1);
         return true;
     }
-    if (e == ftxui::Event::ArrowDown || e == ftxui::Event::Character('j'))
+    if (isKeyDown(e))
     {
         state.moveCursor(1);
         return true;
@@ -82,14 +80,9 @@ inline bool handleDropdownEvent(DropdownState &state, const ftxui::Event &e) noe
         state.setCursor(selection.size() - 1);
         return true;
     }
-    if (e == ftxui::Event::Return || e == ftxui::Event::Character(' '))
+    if (isKeyPress(e))
     {
         state.commit();
-        return true;
-    }
-    if (e == ftxui::Event::Escape)
-    {
-        state.close();
         return true;
     }
     return false;

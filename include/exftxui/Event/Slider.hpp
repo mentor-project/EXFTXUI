@@ -1,5 +1,7 @@
 #pragma once
 
+#include "exftxui/Helper/Box.hpp"
+#include "exftxui/Helper/KeyBoard.hpp"
 #include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Slider.hpp"
 #include <ftxui/component/event.hpp>
@@ -15,18 +17,15 @@ inline bool handleSliderEvent(SliderState &state, const ftxui::Event &e) noexcep
 {
     if (e.is_mouse())
     {
-        const ftxui::Mouse &mouse = getMouse(e);
-        const ftxui::Box &box     = state.getBox();
-        const double width        = static_cast<double>(box.x_max - box.x_min);
-        const auto ratioAt        = [&](int x) noexcept
+        const auto &mouse  = getMouse(e);
+        const auto &box    = state.getBox();
+        const auto width   = getBoxWidth(box);
+        const auto ratioAt = [&](int x) noexcept
         {
-            if (width <= 0.0)
-                return 0.0;
             return static_cast<double>(x - box.x_min) / width;
         };
 
-        if (mouse.button == ftxui::Mouse::Left && mouse.motion == ftxui::Mouse::Pressed &&
-            box.Contain(mouse.x, mouse.y))
+        if (isLeftPressInside(mouse, box))
         {
             state.focus();
             state.setDragging(true);
@@ -49,14 +48,12 @@ inline bool handleSliderEvent(SliderState &state, const ftxui::Event &e) noexcep
         return false;
     }
 
-    if (e == ftxui::Event::ArrowLeft || e == ftxui::Event::Character('h') ||
-        e == ftxui::Event::ArrowDown || e == ftxui::Event::Character('j'))
+    if (isKeyLeft(e) || isKeyDown(e))
     {
         state.decrement();
         return true;
     }
-    if (e == ftxui::Event::ArrowRight || e == ftxui::Event::Character('l') ||
-        e == ftxui::Event::ArrowUp || e == ftxui::Event::Character('k'))
+    if (isKeyUp(e) || isKeyRight(e))
     {
         state.increment();
         return true;

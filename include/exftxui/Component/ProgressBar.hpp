@@ -3,8 +3,6 @@
 #include "exftxui/Element/ProgressBar.hpp"
 #include "exftxui/State/ProgressBar.hpp"
 #include <cmath>
-#include <ftxui/dom/elements.hpp>
-#include <string>
 
 namespace exftxui
 {
@@ -14,10 +12,10 @@ inline ftxui::Element renderProgressBar(const ProgressBarState &state)
 {
     using namespace ftxui;
 
-    const double progress = state.getProgress();
-    const int percent     = static_cast<int>(std::lround(progress * 100.0));
+    const auto progress = state.getProgress();
+    const auto percent  = std::lround(progress * 100.0f);
     return hbox({
-        renderStateLessProgressBar(static_cast<float>(progress)) | flex,
+        renderStateLessProgressBar(progress) | flex,
         text(" " + std::to_string(percent) + "%"),
     });
 }

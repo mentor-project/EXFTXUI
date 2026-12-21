@@ -2,11 +2,7 @@
 
 #include "exftxui/Element/Option.hpp"
 #include "exftxui/State/Dropdown.hpp"
-#include <algorithm>
 #include <ftxui/dom/elements.hpp>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace exftxui
 {
@@ -16,11 +12,15 @@ namespace exftxui
 // and entries reflect their own hit boxes for mouse interaction.
 inline ftxui::Element renderDropdown(const DropdownState &state)
 {
+    const auto &selection = state.getSelection();
+    const auto count      = selection.size();
+    if (count == 0)
+        return {};
+
     using namespace ftxui;
 
-    const ToggleState &selection = state.getSelection();
-    const std::string &selected  = selection.getSelectedLabel();
-    Element header               = hbox({
+    auto selected  = selection.getSelectedLabel();
+    Element header = hbox({
         text(selected.empty() ? " " : selected) | bold,
         text(state.isOpen() ? "  ▲" : "  ▼"),
     });
@@ -29,13 +29,10 @@ inline ftxui::Element renderDropdown(const DropdownState &state)
         return (header | border) | reflect(state.headerBox());
 
     Elements rows;
-    const int count  = selection.size();
-    const int cursor = std::clamp(state.getCursor(), 0, std::max(0, count - 1));
+    const auto cursor = std::clamp(state.getCursor(), 0, count - 1);
     for (int i = 0; i < count; ++i)
-    {
         rows.push_back(renderStateLessOption(OptionMode::choice, selection.getEntry(i), false, i == cursor) |
                        reflect(selection.entryBox(i)));
-    }
 
     return vbox({
                header | reflect(state.headerBox()),

@@ -18,7 +18,7 @@ inline bool isInputWordCodepoint(std::string_view content, std::size_t pos) noex
 {
     if (pos >= content.size())
         return false;
-    const unsigned char c = static_cast<unsigned char>(content[pos]);
+    const unsigned char c = content[pos];
     if (c >= 0x80u)
         return true; // treat non-ASCII (CJK, ...) as word characters
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
@@ -26,18 +26,18 @@ inline bool isInputWordCodepoint(std::string_view content, std::size_t pos) noex
 
 inline std::size_t inputWordLeftPos(const InputState &state) noexcept
 {
-    const std::string &content = state.getContent();
-    std::size_t pos            = state.getCursor();
+    const auto content = state.getContent();
+    auto pos            = state.getCursor();
     while (pos > 0)
     {
-        const std::size_t prev = InputState::prevBoundary(content, pos);
+        const auto prev = InputState::prevBoundary(content, pos);
         if (isInputWordCodepoint(content, prev))
             break;
         pos = prev;
     }
     while (pos > 0)
     {
-        const std::size_t prev = InputState::prevBoundary(content, pos);
+        const auto prev = InputState::prevBoundary(content, pos);
         if (!isInputWordCodepoint(content, prev))
             break;
         pos = prev;
@@ -47,8 +47,8 @@ inline std::size_t inputWordLeftPos(const InputState &state) noexcept
 
 inline std::size_t inputWordRightPos(const InputState &state) noexcept
 {
-    const std::string &content = state.getContent();
-    std::size_t pos            = state.getCursor();
+    const auto content = state.getContent();
+    auto pos            = state.getCursor();
     while (pos < content.size() && !isInputWordCodepoint(content, pos))
         pos = InputState::nextBoundary(content, pos);
     while (pos < content.size() && isInputWordCodepoint(content, pos))
@@ -58,16 +58,16 @@ inline std::size_t inputWordRightPos(const InputState &state) noexcept
 
 inline std::size_t inputCursorAtColumn(const InputState &state, int column) noexcept
 {
-    const std::string &content = state.getContent();
+    const auto content = state.getContent();
     if (column <= 0)
         return 0;
     std::size_t pos = 0;
     int current     = 0;
     while (pos < content.size())
     {
-        const std::size_t next = InputState::nextBoundary(content, pos);
+        const auto next = InputState::nextBoundary(content, pos);
         const std::string_view glyph(content.data() + pos, next - pos);
-        const int width = ftxui::string_width(glyph);
+        const auto width = ftxui::string_width(glyph);
         if (column < current + width)
         {
             if (width > 1 && column - current > width / 2)
@@ -92,8 +92,8 @@ inline bool handleInputEvent(InputState &state, const ftxui::Event &e) noexcept
     {
         if (!isLeftMousePress(e))
             return false;
-        const ftxui::Mouse &mouse = getMouse(e);
-        const ftxui::Box &box     = state.getBox();
+        const auto &mouse = getMouse(e);
+        const auto &box     = state.getBox();
         if (!box.Contain(mouse.x, mouse.y))
             return false;
         state.focus();

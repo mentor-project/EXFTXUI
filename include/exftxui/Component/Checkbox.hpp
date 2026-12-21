@@ -2,7 +2,6 @@
 
 #include "exftxui/Element/Option.hpp"
 #include "exftxui/State/Checkbox.hpp"
-#include <ftxui/dom/elements.hpp>
 
 namespace exftxui
 {

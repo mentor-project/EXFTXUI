@@ -2,7 +2,6 @@
 
 #include "exftxui/Element/Input.hpp"
 #include "exftxui/State/Input.hpp"
-#include <ftxui/dom/elements.hpp>
 
 namespace exftxui
 {

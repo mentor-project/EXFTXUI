@@ -17,14 +17,14 @@ class InputState
 public:
     InputState() = default;
 
-    InputState(std::string content, std::string placeholder = {})
+    InputState(std::string content, std::string_view placeholder = {})
         : m_content(std::move(content)),
           m_cursor(m_content.size()),
-          m_placeholder(std::move(placeholder))
+          m_placeholder(placeholder)
     {
     }
 
-    const std::string &getContent() const noexcept
+    std::string_view getContent() const noexcept
     {
         return m_content;
     }
@@ -35,14 +35,14 @@ public:
         m_cursor  = m_content.size();
     }
 
-    const std::string &getPlaceholder() const noexcept
+    std::string_view getPlaceholder() const noexcept
     {
         return m_placeholder;
     }
 
-    void setPlaceholder(std::string placeholder)
+    void setPlaceholder(std::string_view placeholder)
     {
-        m_placeholder = std::move(placeholder);
+        m_placeholder = placeholder;
     }
 
     std::size_t getCursor() const noexcept
@@ -234,7 +234,7 @@ private:
     mutable ftxui::Box m_box{1, 0, 1, 0};
     std::string m_content;
     std::size_t m_cursor{};
-    std::string m_placeholder;
+    std::string_view m_placeholder;
     bool m_focused{};
 };
 

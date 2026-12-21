@@ -2,7 +2,6 @@
 
 #include "exftxui/Element/Slider.hpp"
 #include "exftxui/State/Slider.hpp"
-#include <ftxui/dom/elements.hpp>
 
 namespace exftxui
 {
