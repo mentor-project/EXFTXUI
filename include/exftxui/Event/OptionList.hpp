@@ -18,15 +18,6 @@ inline bool handleOptionListMove(OptionListState &state, const ftxui::Event &e) 
     {
         const auto &mouse = getMouse(e);
         const auto hit    = state.hitTestRow(mouse.x, mouse.y);
-        if (isLeftMousePress(mouse))
-        {
-            if (hit >= 0)
-            {
-                state.setCursor(hit);
-                return true;
-            }
-            return false;
-        }
         if (isMouseWheel(mouse))
         {
             if (hit >= 0)
@@ -74,12 +65,12 @@ inline bool handleOptionListEvent(OptionListState &state, const ftxui::Event &e)
     if (e.is_mouse())
     {
         const auto &mouse = getMouse(e);
+        const int hit     = state.hitTestRow(mouse.x, mouse.y);
+        if (hit < 0)
+            return false;
+        state.setCursor(hit);
         if (isLeftMousePress(mouse))
         {
-            const int hit = state.hitTestRow(mouse.x, mouse.y);
-            if (hit < 0)
-                return false;
-            state.setCursor(hit);
             if (state.getMode() == OptionMode::choice)
                 state.activateCursor();
             else

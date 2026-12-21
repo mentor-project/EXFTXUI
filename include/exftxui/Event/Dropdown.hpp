@@ -18,25 +18,26 @@ inline bool handleDropdownEvent(DropdownState &state, const ftxui::Event &e) noe
 {
     auto &selection   = state.getSelection();
     const auto &mouse = getMouse(e);
-    if (isLeftMousePress(mouse))
+
+    bool is_left_press = isLeftMousePress(mouse);
+    if (state.isOpen())
+    {
+        const int hit = selection.hitTestEntry(mouse.x, mouse.y);
+        if (hit >= 0)
+        {
+            state.setCursor(hit);
+            if (is_left_press)
+                state.commit();
+            return true;
+        }
+    }
+    if (is_left_press)
     {
         if (state.getHeaderBox().Contain(mouse.x, mouse.y))
         {
             state.flip();
             return true;
         }
-
-        if (state.isOpen())
-        {
-            const int hit = selection.hitTestEntry(mouse.x, mouse.y);
-            if (hit >= 0)
-            {
-                state.setCursor(hit);
-                state.commit();
-                return true;
-            }
-        }
-
         return false;
     }
 

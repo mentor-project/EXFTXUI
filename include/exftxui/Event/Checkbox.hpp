@@ -11,11 +11,17 @@ namespace exftxui
 // Space, Return or a left click inside the reflected checkbox row toggles it.
 inline bool handleCheckboxEvent(CheckboxState &state, const ftxui::Event &e) noexcept
 {
-    if (isLeftPressInside(e, state.getBox()))
+    if (e.is_mouse())
     {
-        state.focus();
-        state.toggle();
-        return true;
+        const auto &mouse = getMouse(e);
+        if (isMouseInside(mouse, state.getBox()))
+        {
+            state.focus();
+            if (isLeftMousePress(mouse))
+                state.toggle();
+            return true;
+        }
+        return false;
     }
     if (isKeyPress(e))
     {
