@@ -1,9 +1,7 @@
 #pragma once
 
 #include <ftxui/screen/box.hpp>
-#include <string>
 #include <string_view>
-#include <utility>
 
 namespace exftxui
 {
@@ -13,19 +11,19 @@ class CheckboxState
 public:
     CheckboxState() = default;
 
-    explicit CheckboxState(std::string label, bool checked = false)
-        : m_label(std::move(label)), m_checked(checked)
+    explicit CheckboxState(std::string_view label, bool checked = false)
+        : m_label(label.data()), m_checked(checked)
     {
     }
 
-    const std::string &getLabel() const noexcept
+    std::string_view getLabel() const noexcept
     {
         return m_label;
     }
 
-    void setLabel(std::string label)
+    void setLabel(std::string_view label)
     {
-        m_label = std::move(label);
+        m_label = label.data();
     }
 
     bool isChecked() const noexcept
@@ -75,7 +73,7 @@ public:
     }
 
 private:
-    std::string m_label;
+    const char *m_label;
     bool m_checked{};
     bool m_focused{};
     mutable ftxui::Box m_box{1, 0, 1, 0};

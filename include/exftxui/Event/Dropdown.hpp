@@ -1,6 +1,6 @@
 #pragma once
 
-#include "exftxui/Event/Mouse.hpp"
+#include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Dropdown.hpp"
 #include <ftxui/component/event.hpp>
 
@@ -16,10 +16,8 @@ namespace exftxui
 inline bool handleDropdownEvent(DropdownState &state, const ftxui::Event &e) noexcept
 {
     ToggleState &selection = state.getSelection();
-    if (e.is_mouse())
+    if (isLeftMousePress(e))
     {
-        if (!isLeftMousePress(e))
-            return false;
         const ftxui::Mouse &mouse = getMouse(e);
         if (state.isOpen())
         {
@@ -33,10 +31,7 @@ inline bool handleDropdownEvent(DropdownState &state, const ftxui::Event &e) noe
         }
         if (state.getHeaderBox().Contain(mouse.x, mouse.y))
         {
-            if (state.isOpen())
-                state.close();
-            else
-                state.open();
+            state.flip();
             return true;
         }
         return false;

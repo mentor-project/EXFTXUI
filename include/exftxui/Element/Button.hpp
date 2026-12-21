@@ -15,7 +15,7 @@ inline ftxui::Element renderStateLessButton(std::string_view label, bool focused
     Element button = text(label);
     if (disabled)
         button = button | dim;
-    if (focused && !disabled)
+    else if (focused)
         button = button | bold | inverted | focus;
     return button;
 }

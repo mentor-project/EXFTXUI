@@ -1,6 +1,6 @@
 #pragma once
 
-#include "exftxui/Event/Mouse.hpp"
+#include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Slider.hpp"
 #include <ftxui/component/event.hpp>
 

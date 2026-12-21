@@ -1,6 +1,6 @@
 #pragma once
 
-#include "exftxui/Event/Mouse.hpp"
+#include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/OptionList.hpp"
 #include <ftxui/component/event.hpp>
 
@@ -48,14 +48,12 @@ inline bool handleOptionListMove(OptionListState &state, const ftxui::Event &e) 
     }
     if (e == ftxui::Event::Home)
     {
-        if (!state.empty())
-            state.setCursor(0);
+        state.setCursor(0);
         return true;
     }
     if (e == ftxui::Event::End)
     {
-        if (!state.empty())
-            state.setCursor(state.size() - 1);
+        state.setCursor(state.size() - 1);
         return true;
     }
     return false;

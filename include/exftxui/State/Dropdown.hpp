@@ -99,7 +99,7 @@ public:
         m_open = false;
     }
 
-    void toggleOpen() noexcept
+    void flip() noexcept
     {
         if (m_open)
             close();

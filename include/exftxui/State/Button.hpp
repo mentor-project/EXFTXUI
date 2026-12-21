@@ -1,9 +1,7 @@
 #pragma once
 
 #include <ftxui/screen/box.hpp>
-#include <string>
 #include <string_view>
-#include <utility>
 
 namespace exftxui
 {
@@ -16,19 +14,19 @@ class ButtonState
 public:
     ButtonState() = default;
 
-    explicit ButtonState(std::string label, bool disabled = false)
-        : m_label(std::move(label)), m_disabled(disabled)
+    explicit ButtonState(std::string_view label, bool disabled = false)
+        : m_label(label.data()), m_disabled(disabled)
     {
     }
 
-    const std::string &getLabel() const noexcept
+    std::string_view getLabel() const noexcept
     {
         return m_label;
     }
 
-    void setLabel(std::string label)
+    void setLabel(std::string_view label)
     {
-        m_label = std::move(label);
+        m_label = label.data();
     }
 
     bool isFocused() const noexcept
@@ -94,7 +92,7 @@ public:
     }
 
 private:
-    std::string m_label;
+    const char *m_label;
     bool m_focused{};
     bool m_disabled{};
     bool m_pendingPress{};

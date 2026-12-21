@@ -27,7 +27,6 @@
 #include "exftxui/Event/ConfirmDialog.hpp"
 #include "exftxui/Event/Dropdown.hpp"
 #include "exftxui/Event/Input.hpp"
-#include "exftxui/Event/Mouse.hpp"
 #include "exftxui/Event/OptionList.hpp"
 #include "exftxui/Event/Slider.hpp"
 #include "exftxui/Event/Toggle.hpp"

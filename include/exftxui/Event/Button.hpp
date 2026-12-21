@@ -1,6 +1,6 @@
 #pragma once
 
-#include "exftxui/Event/Mouse.hpp"
+#include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/State/Button.hpp"
 #include <ftxui/component/event.hpp>
 
@@ -12,16 +12,14 @@ namespace exftxui
 // `state.consumePress()` afterwards.
 inline bool handleButtonEvent(ButtonState &state, const ftxui::Event &e) noexcept
 {
-    if (isLeftClickInside(e, state.getBox()))
+    if (state.isDisabled())
+        return false;
+    if (isLeftPressInside(e, state.getBox()))
     {
-        if (state.isDisabled())
-            return false;
         state.focus();
         state.press();
         return true;
     }
-    if (state.isDisabled())
-        return false;
     if (e == ftxui::Event::Return || e == ftxui::Event::Character(' '))
     {
         state.press();

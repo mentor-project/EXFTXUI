@@ -28,7 +28,7 @@ inline bool isLeftMousePress(const ftxui::Event &event) noexcept
 {
     if (!event.is_mouse())
         return false;
-    const ftxui::Mouse &mouse = detail::mouseOf(event);
+    const ftxui::Mouse &mouse = getMouse(event);
     return mouse.button == ftxui::Mouse::Left && mouse.motion == ftxui::Mouse::Pressed;
 }
 
@@ -36,11 +36,11 @@ inline bool isMouseInside(const ftxui::Event &event, const ftxui::Box &box) noex
 {
     if (!event.is_mouse())
         return false;
-    const ftxui::Mouse &mouse = detail::mouseOf(event);
+    const ftxui::Mouse &mouse = getMouse(event);
     return box.Contain(mouse.x, mouse.y);
 }
 
-inline bool isLeftClickInside(const ftxui::Event &event, const ftxui::Box &box) noexcept
+inline bool isLeftPressInside(const ftxui::Event &event, const ftxui::Box &box) noexcept
 {
     return isLeftMousePress(event) && isMouseInside(event, box);
 }

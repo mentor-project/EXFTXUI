@@ -1,6 +1,6 @@
 #pragma once
 
-#include "exftxui/Event/Mouse.hpp"
+#include "exftxui/Helper/Mouse.hpp"
 #include "exftxui/Event/Toggle.hpp"
 #include "exftxui/State/ConfirmDialog.hpp"
 #include <ftxui/component/event.hpp>
@@ -17,23 +17,11 @@ namespace exftxui
 inline bool handleConfirmDialogEvent(ConfirmDialogState &state, const ftxui::Event &e) noexcept
 {
     ToggleState &selection = state.getSelection();
-    if (e.is_mouse())
-    {
-        if (isLeftMousePress(e))
-        {
-            const ftxui::Mouse &mouse = getMouse(e);
-            const int hit             = selection.hitTestEntry(mouse.x, mouse.y);
-            if (hit >= 0)
-            {
-                selection.setSelected(hit);
-                state.confirm();
-                return true;
-            }
-        }
-        return false;
-    }
     if (handleToggleEvent(selection, e))
+    {
+        state.confirm();
         return true;
+    }
     if (e == ftxui::Event::Return || e == ftxui::Event::Character(' '))
     {
         state.confirm();

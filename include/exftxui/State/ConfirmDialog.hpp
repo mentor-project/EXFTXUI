@@ -1,9 +1,9 @@
 #pragma once
 
 #include "exftxui/State/Toggle.hpp"
-#include <initializer_list>
 #include <span>
 #include <string>
+#include <initializer_list>
 #include <string_view>
 #include <utility>
 
@@ -25,52 +25,26 @@ enum class ConfirmDialogResult
 class ConfirmDialogState
 {
 public:
-    ConfirmDialogState()
+    ConfirmDialogState() = default;
+
+    explicit ConfirmDialogState(std::string_view title, std::initializer_list<std::string_view> options) : m_title(title.data())
     {
-        setOptions({"OK", "Cancel"});
+        setOptions(options);
     }
 
-    explicit ConfirmDialogState(std::initializer_list<std::string_view> options)
+    explicit ConfirmDialogState(std::string_view title, std::span<const std::string> options) : m_title(title.data())
     {
-        if (options.size() == 0)
-            setOptions({"OK", "Cancel"});
-        else
-            setOptions(options);
+        setOptions(options);
     }
 
-    ConfirmDialogState(std::string title, std::string message)
-        : m_title(std::move(title)), m_message(std::move(message))
-    {
-        setOptions({"OK", "Cancel"});
-    }
-
-    ConfirmDialogState(std::string title, std::string message, std::initializer_list<std::string_view> options)
-        : m_title(std::move(title)), m_message(std::move(message))
-    {
-        if (options.size() == 0)
-            setOptions({"OK", "Cancel"});
-        else
-            setOptions(options);
-    }
-
-    const std::string &getTitle() const noexcept
+    std::string_view getTitle() const noexcept
     {
         return m_title;
     }
 
-    void setTitle(std::string title)
+    void setTitle(std::string_view title)
     {
-        m_title = std::move(title);
-    }
-
-    const std::string &getMessage() const noexcept
-    {
-        return m_message;
-    }
-
-    void setMessage(std::string message)
-    {
-        m_message = std::move(message);
+        m_title = title.data();
     }
 
     void setOptions(std::initializer_list<std::string_view> options)
@@ -134,8 +108,7 @@ public:
     }
 
 private:
-    std::string m_title;
-    std::string m_message;
+    const char *m_title;
     ToggleState m_selection;
     ConfirmDialogResult m_result{ConfirmDialogResult::none};
 };
