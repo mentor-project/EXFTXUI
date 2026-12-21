@@ -18,6 +18,7 @@ EXFTXUI 是对 FTXUI 组件模型的重设计与增强：将组件状态显式�
 | Element | `include/exftxui/Element/` | 原子控件的无状态元素构建函数（如 `renderStateLessOption`、`renderStateLessButton`、`wrappedtext`）。 |
 | Event | `include/exftxui/Event/` | 纯事件状态转换：`handleXxxEvent(state, event) -> bool`，返回事件是否被消费。 |
 | Component | `include/exftxui/Component/` | 组合状态对象与元素构建函数的无状态视图（如 `renderOptionList`、`renderConfirmDialog`）。 |
+| Helper | `include/exftxui/Helper/` | 公共辅助：键盘判定（`isKeyLeft/Right/Up/Down`、`isKeyPress` 等）、鼠标判定（`isLeftMousePress`、`isLeftPressInside` 等）与盒子尺寸（`getBoxWidth/Height`）。 |
 
 状态由调用方显式拥有，带来以下好处：
 
@@ -86,9 +87,9 @@ ftxui::Element view = exftxui::renderOptionList(list) | ftxui::frame;
 
 事件行为（`handleOptionListEvent` 统一处理键盘与鼠标）：
 
-- 键盘移动：`↑/↓` 或 `k/j` 移动光标，`Home/End` 跳到首尾；`handleOptionListMove` 仍保留，仅负责光标移动/滚轮/点击移动。
-- `Space`：`choice` 模式下激活当前项；`single` / `multiple` 模式下切换当前项（单选会选中当前项，多选取反当前项）。
-- `Enter`：激活当前项；激活索引记录为待消费状态，调用 `consumeActivated(int &index)` 通过引用取出并清除（`isActivated()` / `clearActivated()` / `activateCursor()` 也可用）。
+- 键盘移动：`↑/↓`（及 `w/s`、`k/j`）移动光标，`Home/End` 跳到首尾；`handleOptionListMove` 仍保留，仅负责光标移动/滚轮/点击移动。
+- `Space` / `Enter`：`choice` 模式下激活当前项；`single` / `multiple` 模式下切换当前项（单选会选中当前项，多选取反当前项）。
+- 激活索引记录为待消费状态，调用 `consumeActivated(int &index)` 通过引用取出并清除（`isActivated()` / `clearActivated()` / `activateCursor()` 也可用）。
 - 鼠标：左键点击某一行会移动光标，并在 `choice` 模式下激活该项、在 `single` / `multiple` 模式下切换该项；在行上滚动滚轮上下移动光标。
 
 列表项使用 `WrappedText` 渲染（`wrappedtext()`），长标签在中英文混合时也能正确换行；需要滚动时可在外部套 `frame` / `yframe` 与 `vscroll_indicator`。
@@ -97,20 +98,19 @@ ftxui::Element view = exftxui::renderOptionList(list) | ftxui::frame;
 
 ### ConfirmDialog（确认对话框）
 
-对话框的选项**横向排列**，只有当前聚焦项有高光（`bold | inverted`），**不添加 `> ` 等前缀**。默认选项为 `{"OK", "Cancel"}`，可自定义标题、消息与选项。
+对话框的选项**横向排列**，并会给当前的聚焦项增加高光。
 
 ```cpp
 #include "exftxui/Component/ConfirmDialog.hpp"
 #include "exftxui/Event/ConfirmDialog.hpp"
 
-exftxui::ConfirmDialogState dialog("Delete file", "This action cannot be undone.");
-dialog.setOptions({"Delete", "Cancel"});
+exftxui::ConfirmDialogState dialog("Delete file", {"Delete", "Cancel"});
 
 bool consumed = exftxui::handleConfirmDialogEvent(dialog, event);
 
 if (dialog.isConfirmed())
 {
-    const std::string &choice = dialog.getSelection().getSelectedLabel();
+    const auto choice = dialog.getSelection().getSelectedLabel();
     // ...
     dialog.resetResult();
 }
@@ -122,23 +122,21 @@ else if (dialog.isCancelled())
 ftxui::Element view = exftxui::renderConfirmDialog(dialog);
 ```
 
-键盘：
+键盘与鼠标：
 
-- `←/→`、`h/l`、`Home/End` 移动高光；
+- `←/→`（及 `h/l`、`a/d`）、`Home/End` 移动高光，不会触发确认；
 - `Enter/Space` 确认当前高亮选项；
-- `Esc` 取消。
-
-鼠标：左键点击某个选项会选中并确认它（结果仍通过 `isConfirmed()` / `getResult()` 获取）。
+- 鼠标左键按下并命中某个选项时，选中并确认它（结果仍通过 `isConfirmed()` / `getResult()` 获取）；
 
 状态接口：
 
-- 标题/消息：`getTitle()/setTitle()`、`getMessage()/setMessage()`；
+- 标题：`getTitle()/setTitle()`（标题为非拥有 `const char *`，字符串需长于状态对象）；
 - 选项与光标：通过 `getSelection()` 获取内部 `ToggleState &` / `const ToggleState &`，使用 `size()`、`empty()`、`getEntry(i)`、`getSelectedLabel()`、`getSelected()`、`setSelected()`、`moveSelection()` 等接口；
 - 便捷设置选项：`setOptions()`（设置选项并重置结果）；
 - 结果：`getResult()`、`isConfirmed()`、`isCancelled()`、`isPending()`、`confirm()`、`cancel()`、`resetResult()`；
 - 结果枚举：`ConfirmDialogResult { none, confirmed, cancelled }`。
 
-`renderConfirmDialog(state)` 使用状态中的标题与消息；`renderConfirmDialog(state, title, message)` 可显式覆盖标题/消息。返回值自带 `border`，可再套 `center` / `dbox` 居中显示。
+`renderConfirmDialog(state)` 使用状态中的标题；`renderConfirmDialog(state, title)` 可显式覆盖标题。渲染结果只包含标题与横向选项行，自带 `border`，可再套 `center` / `dbox` 居中显示。
 
 ---
 
@@ -186,8 +184,8 @@ ftxui::Element view = exftxui::renderToggle(toggle);
 ```
 
 - 横向排列，仅当前选中项高光，无前缀。
-- 键盘：`←/→`、`h/l`、`Home/End`；鼠标：左键点击对应选项选中。
-- 状态拥有选项字符串。
+- 键盘：`←/→`（及 `h/l`、`a/d`）、`Home/End`；鼠标：命中选择项的鼠标事件会选中该项。
+- 选项以非拥有 `std::string_view` 保存，传入的字符串需长于状态对象（推荐字符串字面量或生命周期足够长的 `std::string`）。
 
 #### Input（单行输入框）
 
@@ -203,17 +201,18 @@ ftxui::Element view = exftxui::renderInput(input) | ftxui::border;
 - 鼠标：左键点击输入框内聚焦，并按点击列定位光标（考虑宽字符宽度）。
 - 自动过滤控制字符（包括换行），保持单行输入；不消费 `Return` 和 `Tab`，便于外层表单/页面处理。
 - 状态使用 `box()` / `getBox()` 暴露命中框；输入过长时 `xframe` 负责横向滚动。
+- 输入内容由状态自己持有（`std::string`）；占位符是非拥有 `std::string_view`，传入的字符串需长于状态对象。
 
 #### Slider
 
 ```cpp
-exftxui::SliderState slider(50.0, 0.0, 100.0, 5.0);
+exftxui::SliderState slider(50.0f, 0.0f, 100.0f, 5.0f);
 exftxui::handleSliderEvent(slider, event);
 ftxui::Element view = exftxui::renderSlider(slider);
 ```
 
-- 数值始终钳制在 `[min, max]`，键盘按 `step` 增减。
-- 键盘：`←/→`、`h/l`、`↑/↓`、`k/j` 单步；`PageUp/PageDown` 十倍步进；`Home/End` 跳到边界。
+- 数值为 `float`，始终钳制在 `[min, max]`，键盘按 `step` 增减。
+- 键盘：`←/→`（`h/l`、`a/d`）、`↑/↓`（`k/j`、`w/s`）单步；`PageUp/PageDown` 十倍步进；`Home/End` 跳到边界。
 - 鼠标：左键点击轨道按比例设置数值（对齐到 `step`）；按住拖动实时更新，松开结束（`isDragging()`）。
 - `getRatio()` 返回 `[0, 1]` 比例，用于绘制。
 
@@ -226,9 +225,10 @@ ftxui::Element view = exftxui::renderDropdown(dropdown);
 ```
 
 - 选项、已提交选中项与选项命中框由内部 `ToggleState` 持有，通过 `getSelection()` 引用访问；`DropdownState` 只额外管理展开状态、展开时高亮的 `cursor` 和标题命中框（`getCursor()`、`setCursor()`、`moveCursor()`）。
-- 展开控制：`isOpen()`、`open()`、`close()`、`toggleOpen()`、`commit()`。
-- 键盘：收起时 `Enter/Space/↑/↓` 展开，`←/→`（`h/l`）循环切换已选项；展开时 `↑/↓`（`k/j`）移动高亮，`Home/End` 跳转，`Enter/Space` 提交并收起，`Esc` 收起且不提交。
+- 展开控制：`isOpen()`、`open()`、`close()`、`flip()`、`commit()`。
+- 键盘：收起时 `Enter/Space/↓`（含 `j/s`）展开，`←/→`（`h/l`、`a/d`）循环切换已选项；展开时 `↑/↓`（`k/j`、`w/s`）移动高亮，`Home/End` 跳转，`Enter/Space` 提交并收起。`Esc` 目前未绑定，可调用 `close()` 收起且不提交。
 - 鼠标：左键在标题上按下切换展开/收起；展开时左键点击某项提交并收起。松开鼠标（`Released`）不会触发状态切换，避免“刚打开就关闭”。
+- 选项与 `ToggleState` 一样以非拥有 `std::string_view` 保存，传入的字符串需长于状态对象。
 
 #### Collapsible
 
@@ -252,7 +252,7 @@ progress.complete();
 ftxui::Element view = exftxui::renderProgressBar(progress);
 ```
 
-- 进度比例钳制在 `[0, 1]`；`renderProgressBar` 绘制进度条与右对齐百分比。
+- 进度值为 `float`，`ProgressBarState` 原样保存（不做钳制）；`renderStateLessProgressBar` 绘制时将进度条比例钳制在 `[0, 1]`，`renderProgressBar` 的百分比文本按存储值四舍五入显示。
 - 无交互事件，纯展示组件。
 
 ---
@@ -284,16 +284,18 @@ ftxui::Element view = exftxui::renderProgressBar(progress);
 
 - **必须在分发鼠标事件前至少渲染过一帧**，命中框才会被填充；未渲染时所有命中框为空，鼠标事件会被忽略。
 - 组件只响应事件坐标落在自身命中框内的操作，点击外部返回 `false`。
-- 交互统一使用左键 `Mouse::Left` + `Mouse::Pressed`；`Mouse::Released` 仅用于结束滑块拖拽，不会触发按钮、下拉框等的额外动作。
-- 辅助函数位于 `exftxui/Event/Mouse.hpp`：`getMouse(event)`、`isLeftMousePress(event)`、`isMouseInside(event, box)`、`isLeftClickInside(event, box)`。
+- 交互统一使用左键 `Mouse::Left` + `Mouse::Pressed` 判定命中；例外是 `Toggle`，命中选项的任意鼠标事件都会选中该项（`ConfirmDialog` 仍要求左键按下才确认）。`Mouse::Released` 仅用于结束滑块拖拽，不会触发按钮、下拉框等的额外动作。
+- 鼠标辅助函数位于 `exftxui/Helper/Mouse.hpp`：`getMouse(event)`、`isMouseWheel(event)`、`isLeftMousePress(event)`、`isMouseInside(event, box)`、`isLeftPressInside(event, box)`。
+- 键盘辅助函数位于 `exftxui/Helper/KeyBoard.hpp`：`isKeyConfirm`（`Return`）、`isKeyPress`（`Return` / `Space`）、`isKeyExit`（`Escape`）、`isKeyLeft/Right/Up/Down`（方向键并分别兼容 `h/l`、`a/d`、`k/j`、`w/s`）。
+- 盒子尺寸辅助函数位于 `exftxui/Helper/Box.hpp`：`getBoxWidth(box)`、`getBoxHeight(box)`。
 
 ### 使用约定
 
 1. 状态对象由调用方持有；渲染函数只读取语义状态（同时更新用于鼠标命中的几何缓存）。
 2. 事件处理函数只修改传入的状态对象，返回事件是否被消费；需要业务结果的交互采用待消费模式：Button 用 `consumePress()`，OptionList 用 `consumeActivated(int &)`，ConfirmDialog 用 `getResult()` / `resetResult()`。
-3. `ButtonState::focused`、`CheckboxState::focused` 等只影响外观；事件处理函数不强制检查聚焦状态。
-4. 输入框不消费 `Return` 与 `Tab`，对话框/下拉框的 `Esc` 等按键语义见各组件说明。
-5. 新组件的状态对象自己持有字符串；`OptionListState` 沿用原有设计，标签为非拥有指针。
+3. 聚焦状态通过 `isFocused()` / `setFocused()` / `focus()` / `blur()` 访问，只影响外观；事件处理函数不强制检查聚焦状态。
+4. 输入框不消费 `Return` 与 `Tab`；其余按键语义见各组件说明。
+5. 除 `InputState` 的输入内容（`std::string`）外，组件状态保存的标签、标题与占位符均为非拥有视图（`const char *` 或 `std::string_view`）：`ButtonState`、`CheckboxState`、`CollapsibleState`、`ConfirmDialogState` 存储 `const char *`，`ToggleState`、`DropdownState`、`ConfirmDialogState` 的选项、`InputState` 的占位符及 `OptionListState` 的标签存储 `std::string_view` / 指针。传入的字符串必须长于状态对象，推荐使用字符串字面量或生命周期足够长的 `std::string`。
 
 ### 构建
 
@@ -327,6 +329,7 @@ Every component is split into four layers:
 | Element | `include/exftxui/Element/` | Stateless element builders for atomic widgets (e.g. `renderStateLessOption`, `renderStateLessButton`, `wrappedtext`). |
 | Event | `include/exftxui/Event/` | Pure event transitions: `handleXxxEvent(state, event) -> bool`, returning whether the event was consumed. |
 | Component | `include/exftxui/Component/` | Stateless views combining a state object with element builders (e.g. `renderOptionList`, `renderConfirmDialog`). |
+| Helper | `include/exftxui/Helper/` | Shared helpers: keyboard predicates (`isKeyLeft/Right/Up/Down`, `isKeyPress`, ...), mouse predicates (`isLeftMousePress`, `isLeftPressInside`, ...) and box sizing (`getBoxWidth/Height`). |
 
 Because state is owned explicitly by the caller:
 
@@ -396,9 +399,9 @@ Note: `OptionListState::OptionEntry::label` is a non-owning pointer into the str
 
 Event behavior (`handleOptionListEvent` unifies keyboard and mouse):
 
-- Keyboard movement: `Up/Down` or `k/j` move the cursor; `Home/End` jump to the ends. `handleOptionListMove` remains available for cursor movement, wheel and click-to-move only.
-- `Space`: activates the current entry in `choice` mode; toggles the current entry in `single` / `multiple` mode (selecting it for radio, flipping it for checkbox).
-- `Enter`: activates the current entry; the activated index is stored as pending state and taken out by reference with `consumeActivated(int &index)` (`isActivated()`, `clearActivated()` and `activateCursor()` are also available).
+- Keyboard movement: `Up/Down` (and `w/s`, `k/j`) move the cursor; `Home/End` jump to the ends. `handleOptionListMove` remains available for cursor movement, wheel and click-to-move only.
+- `Space` / `Enter`: activate the current entry in `choice` mode; toggle the current entry in `single` / `multiple` mode (selecting it for radio, flipping it for checkbox).
+- The activated index is stored as pending state and taken out by reference with `consumeActivated(int &index)` (`isActivated()`, `clearActivated()` and `activateCursor()` are also available).
 - Mouse: a left click on a row moves the cursor to it, then activates it in `choice` mode or toggles it in `single` / `multiple` mode; the mouse wheel over a row moves the cursor up/down by one entry.
 
 Entries are rendered with `WrappedText` (`wrappedtext()`), so long mixed CJK/Latin labels wrap correctly. Wrap the result in `frame` / `yframe` and `vscroll_indicator` for scrolling.
@@ -407,20 +410,19 @@ Entries are rendered with `WrappedText` (`wrappedtext()`), so long mixed CJK/Lat
 
 ### ConfirmDialog
 
-Dialog options are laid out **horizontally**. Only the focused option is highlighted (`bold | inverted`) and **no prefix** such as `> ` is added. The default options are `{"OK", "Cancel"}`; title, message and options are configurable.
+Dialog options are laid out **horizontally**. Only the focused option is highlighted.
 
 ```cpp
 #include "exftxui/Component/ConfirmDialog.hpp"
 #include "exftxui/Event/ConfirmDialog.hpp"
 
-exftxui::ConfirmDialogState dialog("Delete file", "This action cannot be undone.");
-dialog.setOptions({"Delete", "Cancel"});
+exftxui::ConfirmDialogState dialog("Delete file", {"Delete", "Cancel"});
 
 bool consumed = exftxui::handleConfirmDialogEvent(dialog, event);
 
 if (dialog.isConfirmed())
 {
-    const std::string &choice = dialog.getSelection().getSelectedLabel();
+    const auto choice = dialog.getSelection().getSelectedLabel();
     // ...
     dialog.resetResult();
 }
@@ -432,23 +434,22 @@ else if (dialog.isCancelled())
 ftxui::Element view = exftxui::renderConfirmDialog(dialog);
 ```
 
-Keyboard:
+Keyboard and mouse:
 
-- `Left/Right`, `h/l`, `Home/End` move the highlight;
+- `Left/Right` (and `h/l`, `a/d`), `Home/End` move the highlight and never trigger confirmation;
 - `Enter/Space` confirm the highlighted option;
-- `Esc` cancels.
-
-Mouse: a left click on an option selects and confirms it (the result is still read via `isConfirmed()` / `getResult()`).
+- a left mouse press on an option selects and confirms it (the result is still read via `isConfirmed()` / `getResult()`);
+- `Esc` is currently not handled by `handleConfirmDialogEvent`; call `state.cancel()` to set the cancelled result explicitly.
 
 State API:
 
-- title/message: `getTitle()/setTitle()`, `getMessage()/setMessage()`;
+- title: `getTitle()/setTitle()` (the title is a non-owning `const char *`; the string must outlive the state);
 - options and cursor: `getSelection()` returns a reference to the embedded `ToggleState` (`size()`, `empty()`, `getEntry(i)`, `getSelectedLabel()`, `getSelected()`, `setSelected()`, `moveSelection()`, ...);
 - convenience option setter: `setOptions()` (sets the entries and resets the result);
 - result: `getResult()`, `isConfirmed()`, `isCancelled()`, `isPending()`, `confirm()`, `cancel()`, `resetResult()`;
 - result enum: `ConfirmDialogResult { none, confirmed, cancelled }`.
 
-`renderConfirmDialog(state)` uses the title and message stored in the state; `renderConfirmDialog(state, title, message)` overrides them explicitly. The rendered element includes a `border`; wrap it in `center` / `dbox` to center it.
+`renderConfirmDialog(state)` uses the title stored in the state; `renderConfirmDialog(state, title)` overrides it explicitly. The rendered element contains only the title and the option row and includes a `border`; wrap it in `center` / `dbox` to center it.
 
 ---
 
@@ -496,8 +497,8 @@ ftxui::Element view = exftxui::renderToggle(toggle);
 ```
 
 - Horizontal layout, highlight-only, no prefix.
-- Keyboard: `Left/Right`, `h/l`, `Home/End`; mouse: left click an entry to select it.
-- The state owns its entry strings.
+- Keyboard: `Left/Right` (and `h/l`, `a/d`), `Home/End`; mouse: any mouse event hitting an entry selects it.
+- Entries are stored as non-owning `std::string_view`s; the strings must outlive the state (prefer string literals or long-lived `std::string`s).
 
 #### Input (single-line text input)
 
@@ -513,17 +514,18 @@ ftxui::Element view = exftxui::renderInput(input) | ftxui::border;
 - Mouse: left click inside the box focuses it and places the cursor at the clicked column (accounting for wide-character widths).
 - Control characters (including newlines) are filtered out to keep input single-line; `Return` and `Tab` are not consumed, allowing a surrounding form/page to handle them.
 - The state exposes its hit box via `box()` / `getBox()`; `xframe` handles horizontal scrolling for long content.
+- The state owns the input content (`std::string`); the placeholder is a non-owning `std::string_view`, so the string passed to it must outlive the state.
 
 #### Slider
 
 ```cpp
-exftxui::SliderState slider(50.0, 0.0, 100.0, 5.0);
+exftxui::SliderState slider(50.0f, 0.0f, 100.0f, 5.0f);
 exftxui::handleSliderEvent(slider, event);
 ftxui::Element view = exftxui::renderSlider(slider);
 ```
 
-- Values are clamped to `[min, max]`; keyboard moves by `step`.
-- Keyboard: `Left/Right`, `h/l`, `Up/Down`, `k/j` one step; `PageUp/PageDown` ten steps; `Home/End` jump to bounds.
+- Values are `float`, always clamped to `[min, max]`; keyboard moves by `step`.
+- Keyboard: `Left/Right` (`h/l`, `a/d`), `Up/Down` (`k/j`, `w/s`) one step; `PageUp/PageDown` ten steps; `Home/End` jump to bounds.
 - Mouse: left click on the track sets a proportional value (snapped to `step`); dragging updates until release (`isDragging()`).
 - `getRatio()` returns the `[0, 1]` fraction used for rendering.
 
@@ -535,10 +537,11 @@ exftxui::handleDropdownEvent(dropdown, event);
 ftxui::Element view = exftxui::renderDropdown(dropdown);
 ```
 
-- Entries, the committed selection and entry hit boxes are owned by the embedded `ToggleState`, accessed by reference through `getSelection()`; `DropdownState` only adds the open/closed state, the highlight `cursor` used while open (`getCursor()`, `setCursor()`, `moveCursor()`), and the header hit box.
-- Open state control: `isOpen()`, `open()`, `close()`, `toggleOpen()`, `commit()`.
-- Keyboard: when closed, `Enter/Space/Up/Down` open the list and `Left/Right` (`h/l`) cycle the committed selection; when open, `Up/Down` (`k/j`) move the highlight, `Home/End` jump, `Enter/Space` commit and close, `Esc` closes without committing.
+- Entries, the committed selection and entry hit boxes are held by the embedded `ToggleState`, accessed by reference through `getSelection()`; `DropdownState` only adds the open/closed state, the highlight `cursor` used while open (`getCursor()`, `setCursor()`, `moveCursor()`), and the header hit box.
+- Open state control: `isOpen()`, `open()`, `close()`, `flip()`, `commit()`.
+- Keyboard: when closed, `Enter/Space/Down` (including `j/s`) open the list and `Left/Right` (`h/l`, `a/d`) cycle the committed selection; when open, `Up/Down` (`k/j`, `w/s`) move the highlight, `Home/End` jump, `Enter/Space` commit and close. `Esc` is currently unbound; call `close()` to close without committing.
 - Mouse: a left press on the header toggles the list; while open, a left click on an entry commits it and closes the list. Mouse release (`Released`) never changes state, so opening the list does not immediately close it again.
+- Like `ToggleState`, entries are stored as non-owning `std::string_view`s; the strings must outlive the state.
 
 #### Collapsible
 
@@ -562,7 +565,7 @@ progress.complete();
 ftxui::Element view = exftxui::renderProgressBar(progress);
 ```
 
-- Progress is clamped to `[0, 1]`; `renderProgressBar` draws the bar with a right-aligned percentage.
+- Progress is a `float` stored as-is by `ProgressBarState` (no clamping in the state); `renderStateLessProgressBar` clamps the bar ratio to `[0, 1]` when drawing, and `renderProgressBar` rounds the percentage text from the stored value.
 - Non-interactive display component.
 
 ---
@@ -594,16 +597,18 @@ Every interactive component (`OptionList`, `ConfirmDialog`, `Button`, `Checkbox`
 
 - **Render at least one frame before dispatching mouse events** so hit boxes are populated; before the first render all boxes are empty and mouse events are ignored.
 - Components only consume clicks whose coordinates fall inside their own hit box; clicks outside return `false`.
-- Interaction uses left button `Mouse::Left` + `Mouse::Pressed`; `Mouse::Released` is only used to finish a slider drag and does not trigger buttons, dropdown toggles, etc.
-- Helpers live in `exftxui/Event/Mouse.hpp`: `getMouse(event)`, `isLeftMousePress(event)`, `isMouseInside(event, box)`, `isLeftClickInside(event, box)`.
+- Interaction uses left button `Mouse::Left` + `Mouse::Pressed` for hit detection; the exception is `Toggle`, where any mouse event hitting an entry selects it (`ConfirmDialog` still requires a left press to confirm). `Mouse::Released` is only used to finish a slider drag and does not trigger buttons, dropdown toggles, etc.
+- Mouse helpers live in `exftxui/Helper/Mouse.hpp`: `getMouse(event)`, `isMouseWheel(event)`, `isLeftMousePress(event)`, `isMouseInside(event, box)`, `isLeftPressInside(event, box)`.
+- Keyboard helpers live in `exftxui/Helper/KeyBoard.hpp`: `isKeyConfirm` (`Return`), `isKeyPress` (`Return` / `Space`), `isKeyExit` (`Escape`), and `isKeyLeft/Right/Up/Down` (arrow keys, also matching `h/l`, `a/d`, `k/j`, `w/s` respectively).
+- Box helpers live in `exftxui/Helper/Box.hpp`: `getBoxWidth(box)`, `getBoxHeight(box)`.
 
 ### Conventions
 
 1. State objects are owned by the caller; render functions read semantic state only (while updating the geometry cache used for mouse hit-testing).
 2. Event handlers mutate only the passed-in state and return whether they consumed the event; interactions with business results use a pending-consumption pattern: `consumePress()` for Button, `consumeActivated(int &)` for OptionList, and `getResult()` / `resetResult()` for ConfirmDialog.
-3. Focus flags such as `ButtonState::focused` / `CheckboxState::focused` are visual; handlers do not require the focused flag to be set.
-4. The input does not consume `Return` or `Tab`; `Esc` and similar semantics are documented per component.
-5. New state objects own their entry strings; `OptionListState` keeps its original non-owning label pointer design.
+3. Focus state is accessed through `isFocused()` / `setFocused()` / `focus()` / `blur()` and is visual only; handlers do not require the focused flag to be set.
+4. The input does not consume `Return` or `Tab`; other key semantics are documented per component.
+5. Except for `InputState`'s content (`std::string`), labels, titles and placeholders stored in state objects are non-owning views (`const char *` or `std::string_view`): `ButtonState`, `CheckboxState`, `CollapsibleState` and `ConfirmDialogState` store `const char *`; `ToggleState`, `DropdownState` and `ConfirmDialogState` options, `InputState`'s placeholder, and `OptionListState` labels store `std::string_view` / pointers. Passed strings must outlive the state — prefer string literals or long-lived `std::string`s.
 
 ### Building
 
