@@ -9,21 +9,18 @@ namespace exftxui
 {
 
 // Pure state transition for a horizontal single-selection control. Left/Right
-// (and h/l) move the selection; Home/End jump to the boundaries; a left click
-// selects the clicked entry.
+// (and h/l) move the selection; Home/End jump to the boundaries; selects click
+// entry by mouse.
 inline bool handleToggleEvent(ToggleState &state, const ftxui::Event &e) noexcept
 {
     if (e.is_mouse())
     {
         const auto &mouse = getMouse(e);
-        if (isLeftMousePress(mouse))
+        const auto hit    = state.hitTestEntry(mouse.x, mouse.y);
+        if (hit >= 0)
         {
-            const auto hit = state.hitTestEntry(mouse.x, mouse.y);
-            if (hit >= 0)
-            {
-                state.setSelected(hit);
-                return true;
-            }
+            state.setSelected(hit);
+            return true;
         }
         return false;
     }
