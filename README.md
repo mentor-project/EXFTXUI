@@ -80,6 +80,7 @@ if (list.consumeActivated(activated))
 }
 
 auto mask = list.checkedMask();   // single / multiple 的选择结果
+list.setCheckedMask(mask);        // 从 mask 恢复选择状态，超出条目数的位会被忽略
 ftxui::Element view = exftxui::renderOptionList(list) | ftxui::frame;
 ```
 
@@ -392,6 +393,7 @@ if (list.consumeActivated(activated))
 }
 
 auto mask = list.checkedMask();   // selection result for single / multiple
+list.setCheckedMask(mask);        // restore selection from a mask; bits beyond the entry count are ignored
 ftxui::Element view = exftxui::renderOptionList(list) | ftxui::frame;
 ```
 

@@ -115,6 +115,16 @@ public:
         return mask;
     }
 
+    // Restores the checked flags from a mask previously produced by
+    // checkedMask(). Bits beyond the number of entries are ignored. In single
+    // mode all bits are applied literally, so pass a mask with one bit set.
+    void setCheckedMask(std::uint32_t mask) noexcept
+    {
+        const int count = std::min(size(), 32);
+        for (int i = 0; i < count; ++i)
+            m_entries[i].checked = (mask >> i) & 1u;
+    }
+
     // Activation is recorded as a pending entry index, mirroring
     // ButtonState's pending press flag. The caller consumes it via
     // `consumeActivated(int &)` (the index is passed out by reference).
