@@ -1,5 +1,6 @@
 #pragma once
 
+#include "exftxui/Helper/Assert.hpp"
 #include "exftxui/State/OptionList.hpp"
 
 namespace exftxui
@@ -11,8 +12,7 @@ namespace exftxui
 inline ftxui::Element renderOptionList(const OptionListState &state)
 {
     const auto count = state.size();
-    if (count == 0)
-        return {};
+    assert(count > 0, "Can not render a OptionList without options");
 
     using namespace ftxui;
     Elements rows;

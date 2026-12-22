@@ -1,6 +1,7 @@
 #pragma once
 
 #include "exftxui/Element/Button.hpp"
+#include "exftxui/Helper/Assert.hpp"
 #include "exftxui/State/Toggle.hpp"
 
 namespace exftxui
@@ -12,8 +13,7 @@ namespace exftxui
 inline ftxui::Element renderToggle(const ToggleState &state)
 {
     const auto count = state.size();
-    if (count == 0)
-        return {};
+    assert(count > 0, "Can not render a Toggle without options");
 
     using namespace ftxui;
 

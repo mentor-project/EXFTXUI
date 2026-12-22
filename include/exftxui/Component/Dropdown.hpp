@@ -1,6 +1,7 @@
 #pragma once
 
 #include "exftxui/Element/Option.hpp"
+#include "exftxui/Helper/Assert.hpp"
 #include "exftxui/State/Dropdown.hpp"
 #include <ftxui/dom/elements.hpp>
 
@@ -14,8 +15,7 @@ inline ftxui::Element renderDropdown(const DropdownState &state)
 {
     const auto &selection = state.getSelection();
     const auto count      = selection.size();
-    if (count == 0)
-        return {};
+    assert(count > 0, "Can not render a Dropdown without options");
 
     using namespace ftxui;
 

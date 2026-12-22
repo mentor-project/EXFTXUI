@@ -1,6 +1,7 @@
 #pragma once
 
 #include "exftxui/Element/WrappedText.hpp"
+#include "exftxui/Helper/Assert.hpp"
 #include <ftxui/dom/elements.hpp>
 
 namespace exftxui
@@ -25,8 +26,9 @@ inline std::string_view getStateLessOptionPrefix(OptionMode mode, bool checked, 
     case OptionMode::multiple:
         return checked ? "▣ " : "☐ ";
     default:
-        return "error";
+        assert("OptionMode unspecified!");
     }
+    return {};
 }
 
 inline ftxui::Element renderStateLessOption(OptionMode mode, std::string_view optext, bool checked, bool focused)

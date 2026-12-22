@@ -3,6 +3,7 @@
 #include "exftxui/Element/Button.hpp"
 #include "exftxui/Element/WrappedText.hpp"
 #include "exftxui/State/ConfirmDialog.hpp"
+#include "exftxui/Helper/Assert.hpp"
 
 namespace exftxui
 {
@@ -15,8 +16,7 @@ inline ftxui::Element renderConfirmDialogImpl(const ConfirmDialogState &state,
 {
     const auto &selection = state.getSelection();
     const auto count      = selection.size();
-    if (count == 0)
-        return {};
+    assert(count > 0, "Can not render a ConfirmDialog without options");
 
     using namespace ftxui;
 
