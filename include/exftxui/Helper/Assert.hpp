@@ -23,6 +23,10 @@ inline void append(std::ostringstream &oss, First &&first, Rest &&...rest)
 } // namespace detail
 } // namespace exftxui
 
+#ifdef assert
+#undef assert
+#endif
+
 #ifdef NDEBUG
 #define assert(expr, ...) ((void)0)
 #else
