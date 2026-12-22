@@ -18,14 +18,12 @@ namespace exftxui
 inline bool handleConfirmDialogEvent(ConfirmDialogState &state, const ftxui::Event &e) noexcept
 {
     ToggleState &selection = state.getSelection();
-    if (handleToggleEvent(selection, e) && isLeftMousePress(e))
+    if (handleToggleEvent(selection, e) && isLeftMousePress(e) || isKeyPress(e))
     {
-        state.confirm();
-        return true;
-    }
-    if (isKeyPress(e))
-    {
-        state.confirm();
+        if (selection.getSelected() == 0)
+            state.confirm();
+        else
+            state.cancel();
         return true;
     }
     return false;
