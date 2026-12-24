@@ -1,4 +1,5 @@
 #include "exftxui/Element/WrappedText.hpp"
+#include "exftxui/Helper/TextPunctuation.hpp"
 #include <algorithm>
 #include <ftxui/screen/string.hpp>
 
@@ -6,75 +7,6 @@ using namespace ftxui;
 
 namespace exftxui
 {
-
-namespace helper
-{
-
-static bool isOpeningPunct(std::string_view glyph) noexcept
-{
-    static constexpr std::string_view kPuncts[] = {
-        "（",
-        "【",
-        "《",
-        "「",
-        "『",
-        "〈",
-        "〔",
-        "［",
-        "｛",
-        "“",
-        "‘",
-        "(",
-        "[",
-        "{",
-    };
-    for (const auto punct : kPuncts)
-    {
-        if (glyph == punct)
-            return true;
-    }
-    return false;
-}
-
-static bool isClosingPunct(std::string_view glyph) noexcept
-{
-    static constexpr std::string_view kPuncts[] = {
-        "，",
-        "。",
-        "、",
-        "；",
-        "：",
-        "？",
-        "！",
-        "）",
-        "】",
-        "》",
-        "」",
-        "』",
-        "〉",
-        "〕",
-        "］",
-        "｝",
-        "”",
-        "’",
-        ")",
-        "]",
-        "}",
-        ",",
-        ";",
-        ":",
-        "!",
-        "?",
-    };
-    for (const auto punct : kPuncts)
-    {
-        if (glyph == punct)
-            return true;
-    }
-    return false;
-}
-
-} // namespace helper
 
 WrappedText::WrappedText(std::string_view text) : m_glyphs(ftxui::Utf8ToGlyphs(text))
 {
@@ -211,9 +143,9 @@ void WrappedText::buildTokens() noexcept
         ClusterKind kind;
         if (glyph == " " || glyph == "\u3000")
             kind = ClusterKind::space;
-        else if (helper::isOpeningPunct(glyph))
+        else if (detail::isOpeningPunct(glyph))
             kind = ClusterKind::open;
-        else if (helper::isClosingPunct(glyph))
+        else if (detail::isClosingPunct(glyph))
             kind = ClusterKind::close;
         else if (fullwidth)
             kind = ClusterKind::wide;

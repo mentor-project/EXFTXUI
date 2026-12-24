@@ -10,8 +10,10 @@
 namespace exftxui
 {
 
-// Explicit state of a single-line text input. The cursor is a byte offset into
-// `content` and always sits on a UTF-8 code point boundary.
+// Explicit state of a single-line text input: the content itself never contains
+// newlines, while renderInput() wraps it visually to the width of the layout.
+// The cursor is a byte offset into `content` and always sits on a UTF-8 code
+// point boundary.
 class InputState
 {
 public:

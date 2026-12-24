@@ -42,7 +42,7 @@ EXFTXUI 是对 FTXUI 组件模型的重设计与增强：将组件状态显式�
 | 按钮 | `ButtonState` | `handleButtonEvent` | `renderButton` | 待消费的按下标记，支持禁用态 |
 | 复选框 | `CheckboxState` | `handleCheckboxEvent` | `renderCheckbox` | 复用多选选项元素 `▣ / ☐` |
 | 横向单选 | `ToggleState` | `handleToggleEvent` | `renderToggle` | 横向选项，仅高光、无前缀 |
-| 单行输入框 | `InputState` | `handleInputEvent` | `renderInput` | UTF-8 光标与编辑，支持占位符 |
+| 单行输入框 | `InputState` | `handleInputEvent` | `renderInput` | UTF-8 光标与编辑，支持占位符，按布局宽度自动换行 |
 | 滑块 | `SliderState` | `handleSliderEvent` | `renderSlider` | `[min, max]` 范围与步进 |
 | 下拉框 | `DropdownState` | `handleDropdownEvent` | `renderDropdown` | 可展开的选项列表 |
 | 折叠面板 | `CollapsibleState` | `handleCollapsibleEvent` | `renderCollapsible` | 带标题的展开/收起区域 |
@@ -199,9 +199,10 @@ ftxui::Element view = exftxui::renderInput(input) | ftxui::border;
 
 - 光标是 UTF-8 字节偏移，始终位于码点边界；支持全角/CJK 字符。
 - 键盘：字符输入、`Backspace`/`Ctrl+H`、`Delete`、`←/→`、`Home/End`、`Ctrl+A/E`、`Ctrl/Alt+←/→`、`Alt+B/F`、`Ctrl+W` / `Alt+Backspace`（按词删除）、`Alt+D` / `DeleteAlt` / `DeleteCtrl`（向后删词）、`Ctrl+U`（删除光标前内容）。
-- 鼠标：左键点击输入框内聚焦，并按点击列定位光标（考虑宽字符宽度）。
-- 自动过滤控制字符（包括换行），保持单行输入；不消费 `Return` 和 `Tab`，便于外层表单/页面处理。
-- 状态使用 `box()` / `getBox()` 暴露命中框；输入过长时 `xframe` 负责横向滚动。
+- 鼠标：左键点击输入框内聚焦，并按点击所在行/列定位光标（考虑宽字符宽度）。
+- 自动过滤控制字符（包括换行），保持逻辑上的单行输入；不消费 `Return` 和 `Tab`，便于外层表单/页面处理。
+- 渲染时根据布局分配给输入框的宽度自动换行（规则与 `WrappedText` 一致：CJK 任意断行、英文按词断行、标点避头尾），高度随换行行数增长；元素可收缩（`flex_shrink_x = 1`），在 `hbox` 等布局中不会强行撑开一行。占位符同样按宽度换行。
+- 状态使用 `box()` / `getBox()` 暴露整个换行区域的命中框；定高布局中可在外面套 `yframe`，光标带有 `focus` 标记，可自动滚动到可见区域。
 - 输入内容由状态自己持有（`std::string`）；占位符是非拥有 `std::string_view`，传入的字符串需长于状态对象。
 
 #### Slider
@@ -268,7 +269,7 @@ ftxui::Element view = exftxui::renderProgressBar(progress);
 | `getStateLessOptionPrefix(mode, checked, focused)` | 返回选项前缀：`> `、`◉ / ○`、`▣ / ☐` |
 | `renderStateLessOption(mode, label, checked, focused)` | 渲染单个选项行 |
 | `renderStateLessButton(label, focused, disabled)` | 渲染高亮按钮标签（无前缀） |
-| `renderStateLessInput(content, cursor, placeholder, focused)` | 渲染单行输入内容与光标 |
+| `renderStateLessInput(content, cursor, placeholder, focused)` | 渲染输入内容与光标（按分配宽度自动换行） |
 | `renderStateLessSlider(ratio, focused)` | 渲染滑块条 |
 | `renderStateLessProgressBar(progress)` | 渲染进度条 |
 
@@ -354,7 +355,7 @@ Include everything at once:
 | Button | `ButtonState` | `handleButtonEvent` | `renderButton` | Pending press flag, disabled state |
 | Checkbox | `CheckboxState` | `handleCheckboxEvent` | `renderCheckbox` | Reuses the `▣ / ☐` option element |
 | Toggle | `ToggleState` | `handleToggleEvent` | `renderToggle` | Horizontal single-select, highlight-only |
-| Text input | `InputState` | `handleInputEvent` | `renderInput` | UTF-8 aware cursor/editing, placeholder |
+| Text input | `InputState` | `handleInputEvent` | `renderInput` | UTF-8 aware cursor/editing, placeholder, auto-wraps to layout width |
 | Slider | `SliderState` | `handleSliderEvent` | `renderSlider` | `[min, max]` range with step |
 | Dropdown | `DropdownState` | `handleDropdownEvent` | `renderDropdown` | Expandable selection list |
 | Collapsible | `CollapsibleState` | `handleCollapsibleEvent` | `renderCollapsible` | Expandable section with header |
@@ -513,9 +514,10 @@ ftxui::Element view = exftxui::renderInput(input) | ftxui::border;
 
 - The cursor is a byte offset into UTF-8 content and always sits on a code point boundary (CJK/fullwidth aware).
 - Keyboard: character input, `Backspace`/`Ctrl+H`, `Delete`, `Left/Right`, `Home/End`, `Ctrl+A/E`, `Ctrl/Alt+Left/Right`, `Alt+B/F`, `Ctrl+W` / `Alt+Backspace` (delete previous word), `Alt+D` / `DeleteAlt` / `DeleteCtrl` (delete next word), `Ctrl+U` (delete before cursor).
-- Mouse: left click inside the box focuses it and places the cursor at the clicked column (accounting for wide-character widths).
-- Control characters (including newlines) are filtered out to keep input single-line; `Return` and `Tab` are not consumed, allowing a surrounding form/page to handle them.
-- The state exposes its hit box via `box()` / `getBox()`; `xframe` handles horizontal scrolling for long content.
+- Mouse: left click inside the box focuses it and places the cursor at the clicked row/column (accounting for wrapped lines and wide-character widths).
+- Control characters (including newlines) are filtered out to keep the logical input single-line; `Return` and `Tab` are not consumed, allowing a surrounding form/page to handle them.
+- At render time the text wraps to the width assigned by the surrounding layout, using the same rules as `WrappedText` (CJK breaks anywhere, Latin words break at spaces, punctuation is kept off line starts/ends), and the element's height grows with the wrapped lines. The element is shrinkable (`flex_shrink_x = 1`), so it adapts inside `hbox`/bordered layouts instead of forcing a wider row. The placeholder wraps the same way.
+- The state exposes the whole wrapped area as its hit box via `box()` / `getBox()`; in a fixed-height layout wrap it in `yframe` — the cursor carries the `focus` marker, so the view scrolls to keep it visible.
 - The state owns the input content (`std::string`); the placeholder is a non-owning `std::string_view`, so the string passed to it must outlive the state.
 
 #### Slider
@@ -582,7 +584,7 @@ ftxui::Element view = exftxui::renderProgressBar(progress);
 | `getStateLessOptionPrefix(mode, checked, focused)` | Option prefix: `> `, `◉ / ○`, `▣ / ☐` |
 | `renderStateLessOption(mode, label, checked, focused)` | Single option row |
 | `renderStateLessButton(label, focused, disabled)` | Highlighted button label (no prefix) |
-| `renderStateLessInput(content, cursor, placeholder, focused)` | Single-line input content and cursor |
+| `renderStateLessInput(content, cursor, placeholder, focused)` | Input content and cursor (auto-wraps to assigned width) |
 | `renderStateLessSlider(ratio, focused)` | Slider bar |
 | `renderStateLessProgressBar(progress)` | Progress bar |
 

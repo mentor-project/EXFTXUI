@@ -1,11 +1,11 @@
 #pragma once
 
 #include "exftxui/Helper/Mouse.hpp"
+#include "exftxui/Helper/TextLayout.hpp"
 #include "exftxui/State/Input.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <ftxui/component/event.hpp>
-#include <ftxui/screen/string.hpp>
 #include <string_view>
 
 namespace exftxui
@@ -56,30 +56,6 @@ inline std::size_t inputWordRightPos(const InputState &state) noexcept
     return pos;
 }
 
-inline std::size_t inputCursorAtColumn(const InputState &state, int column) noexcept
-{
-    const auto content = state.getContent();
-    if (column <= 0)
-        return 0;
-    std::size_t pos = 0;
-    int current     = 0;
-    while (pos < content.size())
-    {
-        const auto next = InputState::nextBoundary(content, pos);
-        const std::string_view glyph(content.data() + pos, next - pos);
-        const auto width = ftxui::string_width(glyph);
-        if (column < current + width)
-        {
-            if (width > 1 && column - current > width / 2)
-                pos = next;
-            break;
-        }
-        current += width;
-        pos = next;
-    }
-    return pos;
-}
-
 } // namespace detail
 
 // Pure editing state transition for a single-line text input. Supports
@@ -97,7 +73,18 @@ inline bool handleInputEvent(InputState &state, const ftxui::Event &e) noexcept
         if (!box.Contain(mouse.x, mouse.y))
             return false;
         state.focus();
-        state.setCursor(detail::inputCursorAtColumn(state, mouse.x - box.x_min));
+        const auto content = state.getContent();
+        if (content.empty())
+        {
+            state.moveCursorToStart();
+            return true;
+        }
+        const int width = std::max(1, box.x_max - box.x_min + 1);
+        detail::TextLayout layout(content);
+        const auto lines = layout.wrap(width);
+        state.setCursor(layout.byteAtColumn(lines,
+                                            mouse.y - box.y_min,
+                                            mouse.x - box.x_min));
         return true;
     }
 
